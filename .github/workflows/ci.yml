@@ -102,8 +102,8 @@ jobs:
         with:
           name: windows-installers
           path: |
-            composeApp/build/compose/binaries/main-release/*.msi
-            composeApp/build/compose/binaries/main-release/*.exe
+            composeApp/build/compose/binaries/main-release/msi/*
+            composeApp/build/compose/binaries/main-release/exe/*
           if-no-files-found: error
 
   release:
