@@ -95,7 +95,7 @@
 
 ```bash
 # Windows-приложение (портативная сборка со встроенной JRE, без установки):
-./gradlew :composeApp:packageReleaseDistributionForCurrentOS
+./gradlew :composeApp:createReleaseDistributable
 # результат: composeApp/build/compose/binaries/main-release/app/TgProxyFinder/ → запустить TgProxyFinder.exe
 
 # Windows-приложение для запуска из среды разработки:

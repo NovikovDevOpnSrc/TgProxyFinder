@@ -76,12 +76,15 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: .\gradlew.bat :composeApp:packageReleaseDistributionForCurrentOS --console=plain
+      - run: .\gradlew.bat :composeApp:createReleaseDistributable --console=plain
+        shell: pwsh
+      - name: Что собралось (диагностика)
+        run: Get-ChildItem -Recurse composeApp\build\compose\binaries | Select-Object -ExpandProperty FullName
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
-          path: composeApp/build/compose/binaries/main-release/**
+          path: composeApp/build/compose/binaries/**
           if-no-files-found: error
 
   release:
