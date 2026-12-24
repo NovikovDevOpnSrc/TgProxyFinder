@@ -1,5 +1,6 @@
 package com.tgproxyfinder.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ContentCopy
@@ -336,21 +339,34 @@ private fun ExportDialog(count: Int, onDismiss: () -> Unit, onExport: (ExportFor
 @Composable
 private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
     val s by I18n.current.collectAsState()
+    val statusColor = when (entry.alive) {
+        AliveStatus.ALIVE -> MaterialTheme.colorScheme.primary
+        AliveStatus.DEAD -> MaterialTheme.colorScheme.error
+        AliveStatus.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // точка-индикатор статуса вместо цветной подписи
+            Box(
+                Modifier
+                    .padding(end = 10.dp)
+                    .size(8.dp)
+                    .background(statusColor, CircleShape),
+            )
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         entry.hostPort(),
                         fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         if (entry.type == ProxyType.MTPROTO) "MTProto" else "SOCKS5",
                         style = MaterialTheme.typography.labelSmall,
@@ -365,24 +381,18 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                         AliveStatus.DEAD -> s.statusDead
                         AliveStatus.UNKNOWN -> s.statusUnknown
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = when (entry.alive) {
-                        AliveStatus.ALIVE -> MaterialTheme.colorScheme.primary
-                        AliveStatus.DEAD -> MaterialTheme.colorScheme.error
-                        AliveStatus.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = statusColor,
                 )
             }
-            TextButton(onClick = {
+            IconButton(onClick = {
                 try {
                     Platform.openTgLink(TgLinks.build(entry))
                 } catch (e: Exception) {
                     model.postToast(e.message ?: s.openTgFailed)
                 }
             }) {
-                Icon(Icons.Filled.Send, contentDescription = null)
-                Spacer(Modifier.width(4.dp))
-                Text(s.toTelegram)
+                Icon(Icons.Filled.Send, contentDescription = s.toTelegram)
             }
             IconButton(onClick = {
                 try {
