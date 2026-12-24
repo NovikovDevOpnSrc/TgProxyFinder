@@ -118,16 +118,17 @@ jobs:
         with:
           merge-multiple: true
           path: dist
-      - name: Упаковать portable в zip и переименовать APK
+      - name: Собрать файлы релиза (zip для portable, плоские имена)
         run: |
           cd dist
           Move-Item composeApp-release.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-release.apk"
           Move-Item composeApp-debug.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-debug.apk"
-          # артефакт хранит TgProxyFinder/** (общий корень app срезается), но
-          # допускаем и старую раскладку app/TgProxyFinder
+          # установщики приходят в подпапках msi/, exe/ — выравниваем в корень
+          Get-ChildItem -Recurse -Include *.msi,*.exe | Move-Item -Destination . -Force
+          # артефакт portable хранит TgProxyFinder/** (общий корень app срезается)
           $portable = if (Test-Path TgProxyFinder) { "TgProxyFinder" } else { "app/TgProxyFinder" }
           Compress-Archive -Path $portable -DestinationPath "TgProxyFinder-${env:GITHUB_REF_NAME}-windows-portable.zip"
-          if (Test-Path app) { Remove-Item -Recurse -Force app }
+          Get-ChildItem -Directory | Remove-Item -Recurse -Force
           Get-ChildItem | Select-Object -ExpandProperty Name
         shell: pwsh
       - uses: softprops/action-gh-release@v2
