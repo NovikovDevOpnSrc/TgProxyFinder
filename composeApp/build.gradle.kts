@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -118,11 +119,13 @@ compose.desktop {
         }
 
         nativeDistributions {
-            // Портативный дистрибутив: zip с TgProxyFinder.exe и встроенной JRE
-            // (установщики msi/exe требуют WiX toolset; включить при необходимости:
-            //  targetFormats(TargetFormat.Exe, TargetFormat.Msi))
+            // Установщики .msi/.exe: WiX Toolset скачивается сборкой автоматически
+            // (в CI — точно); портативная сборка (createReleaseDistributable) WiX не требует.
+            targetFormats(TargetFormat.Exe, TargetFormat.Msi)
             packageName = "TgProxyFinder"
-            packageVersion = "${rootProject.extra["appVersion"]}.${rootProject.extra["buildStamp"]}"
+            // MSI допускает поля версии только до 65535 — автобилд-штамп (ГГММДДЧЧ)
+            // не влезает, поэтому для установщиков используется чистая appVersion
+            packageVersion = rootProject.extra["appVersion"] as String
             description = "Поиск и проверка прокси для Telegram"
             vendor = "TgProxyFinder"
             windows {

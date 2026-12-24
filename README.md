@@ -114,8 +114,10 @@
 ./gradlew :composeApp:desktopTest --tests "*Smoke*"
 ```
 
-Установщики `.msi/.exe` (опционально): раскомментировать `targetFormats(TargetFormat.Exe, TargetFormat.Msi)`
-в `composeApp/build.gradle.kts` — потребуется WiX Toolset 3.x.
+Установщики `.msi/.exe` собираются вместе с портативной версией
+(`./gradlew :composeApp:packageReleaseDistributionForCurrentOS`); для локальной
+сборки нужен WiX Toolset 3.x — CI скачивает его автоматически. Готовые
+установщики и портативная сборка лежат в артефактах Actions на каждый пуш.
 
 ## Технологии
 

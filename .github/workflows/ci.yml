@@ -80,7 +80,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: .\gradlew.bat :composeApp:createReleaseDistributable --console=plain
+      - run: .\gradlew.bat :composeApp:createReleaseDistributable :composeApp:packageReleaseDistributionForCurrentOS --console=plain
         shell: pwsh
       - name: Аргументы jpackage (диагностика при падении)
         if: failure()
@@ -96,7 +96,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
-          path: composeApp/build/compose/binaries/**
+          path: composeApp/build/compose/binaries/main-release/app/**
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: |
+            composeApp/build/compose/binaries/main-release/*.msi
+            composeApp/build/compose/binaries/main-release/*.exe
           if-no-files-found: error
 
   release:
