@@ -1,0 +1,22 @@
+NOTICE — сторонние компоненты
+===============================
+
+TgProxyFinder использует перечисленные ниже сторонние компоненты вместе
+с их лицензиями. Перед использованием модифицированных версий компонентов
+ознакомьтесь с условиями их лицензий.
+
+| Компонент | Лицензия | Источник |
+|---|---|---|
+| TDLib (ядро) | Boost Software License 1.0 | https://github.com/tdlib/td |
+| tdlight-java | GNU LGPL-3.0 | https://github.com/tdlight-team/tdlight-java (используется без модификаций) |
+| tdlight-natives (windows_amd64) | Boost Software License 1.0 | артефакт it.tdlight:tdlight-natives |
+| lib-tdlib-android (AAR, пребилт TDLib) | Boost Software License 1.0 | https://github.com/TGX-Android/tdlib (JitPack-зеркало) |
+| Kotlin / kotlinx (coroutines, serialization, datetime) | Apache-2.0 | https://github.com/JetBrains/kotlin |
+| Compose Multiplatform | Apache-2.0 | https://github.com/JetBrains/compose-multiplatform |
+| AndroidX | Apache-2.0 | https://developer.android.com/jetpack/androidx |
+| Ktor | Apache-2.0 | https://github.com/ktorio/ktor |
+
+Замечание по LGPL-3.0 (tdlight-java): библиотека используется как отдельный
+артефакт без модификаций; соответствующие лицензии и уведомления сохраняются,
+исходники библиотеки доступны по ссылке выше. Данный файл НЕ заменяет полные
+тексты лицензий перечисленных компонентов.
