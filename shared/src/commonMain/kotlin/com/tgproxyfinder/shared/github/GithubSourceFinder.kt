@@ -46,7 +46,7 @@ class GithubSourceFinder(
         val searchDelayMs = if (token.isNullOrBlank()) 7000L else 2500L
 
         for (keyword in KEYWORDS) {
-            onProgress("Поиск: \"$keyword\"")
+            onProgress(com.tgproxyfinder.shared.i18n.I18n.current.value.ghSearchProgress(keyword))
             val found = searchRepos(keyword) ?: run {
                 AppLogger.warn(AppLogger.Category.GITHUB, "Поиск \"$keyword\" не удался (лимит API или сеть)")
                 emptyList()
@@ -67,7 +67,7 @@ class GithubSourceFinder(
         val candidates = LinkedHashMap<String, SourceCandidate>()
         for (repo in repos) {
             if (existingUrls.any { it.lowercase().contains(repo.fullName.lowercase()) }) continue
-            onProgress("Сканирование ${repo.fullName}")
+            onProgress(com.tgproxyfinder.shared.i18n.I18n.current.value.ghScanProgress(repo.fullName))
             val files = collectCandidateFiles(repo)
             var checked = 0
             for (rawUrl in files) {

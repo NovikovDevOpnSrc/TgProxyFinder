@@ -17,6 +17,7 @@ import com.tgproxyfinder.app.AppContext
 import com.tgproxyfinder.app.R
 import com.tgproxyfinder.shared.AppModel
 import com.tgproxyfinder.shared.checker.CheckProgress
+import com.tgproxyfinder.shared.i18n.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -64,7 +65,7 @@ class CheckForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Проверка прокси", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_ID, I18n.current.value.notifChannel, NotificationManager.IMPORTANCE_LOW),
         )
     }
 
@@ -115,21 +116,21 @@ class CheckForegroundService : Service() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     private fun buildNotification(p: CheckProgress?): Notification {
+        val s = I18n.current.value
         val stopIntent = PendingIntent.getService(
             this,
             1,
             Intent(this, CheckForegroundService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val text = p?.let { "Проверено ${it.done} из ${it.total} · живых ${it.alive} · мёртвых ${it.dead}" }
-            ?: "Проверка прокси запущена"
+        val text = p?.let { s.progressLine(it.done, it.total, it.alive, it.dead) } ?: s.notifStart
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_check)
-            .setContentTitle("TgProxyFinder — идёт проверка")
+            .setContentTitle(s.notifTitle)
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, "Остановить", stopIntent)
+            .addAction(0, s.stop, stopIntent)
         if (p != null) builder.setProgress(p.total, p.done, false)
         return builder.build()
     }

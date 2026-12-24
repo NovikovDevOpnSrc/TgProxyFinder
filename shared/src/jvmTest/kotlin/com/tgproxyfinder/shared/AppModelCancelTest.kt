@@ -39,10 +39,10 @@ class AppModelCancelTest {
     /** Первый вызов отвечает быстро, остальные висят до отмены. */
     private class FakeChecker : ProxyChecker {
         override val available = true
-        private var calls = 0
+        private val calls = java.util.concurrent.atomic.AtomicInteger(0)
 
         override suspend fun check(entry: ProxyEntry, timeoutSec: Int, dcId: Int): CheckResult {
-            val n = ++calls
+            val n = calls.incrementAndGet()
             return if (n == 1) {
                 delay(50)
                 CheckResult.Alive(100)

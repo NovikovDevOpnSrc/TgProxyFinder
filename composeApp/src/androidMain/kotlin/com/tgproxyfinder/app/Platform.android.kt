@@ -11,6 +11,7 @@ import com.tgproxyfinder.app.check.CheckServiceController
 import com.tgproxyfinder.app.checker.TdlibProxyChecker
 import com.tgproxyfinder.shared.AppModel
 import com.tgproxyfinder.shared.checker.ProxyChecker
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.log.AppLogger
 import kotlinx.coroutines.CoroutineScope
 import java.io.File
@@ -36,10 +37,10 @@ actual object Platform {
             )
         } catch (e: ActivityNotFoundException) {
             AppLogger.error(AppLogger.Category.APP, "Telegram не найден для ссылки $link", e)
-            throw IllegalStateException("Telegram не установлен или не открывает tg://-ссылки")
+            throw IllegalStateException(I18n.current.value.openTgLinkError1)
         } catch (e: Exception) {
             AppLogger.error(AppLogger.Category.APP, "Не удалось открыть ссылку $link", e)
-            throw IllegalStateException("Не удалось открыть Telegram: ${e.message}")
+            throw IllegalStateException(I18n.current.value.openTgLinkError(e.message))
         }
     }
 
@@ -63,6 +64,6 @@ actual object Platform {
         val chooser = Intent.createChooser(send, "Отправить $defaultName")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(chooser)
-        return "Открыт диалог отправки $defaultName"
+        return I18n.current.value.shareDialogOpened(defaultName)
     }
 }

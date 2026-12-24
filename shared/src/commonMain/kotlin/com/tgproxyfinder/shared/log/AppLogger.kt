@@ -1,6 +1,8 @@
 package com.tgproxyfinder.shared.log
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
@@ -41,6 +43,9 @@ object AppLogger {
     private var started = false
     private val lock = Any()
 
+    /** Собственный scope drain-корутины: лог живёт дольше любой модели/экрана. */
+    private val drainScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     /** Копия кольцевого буфера (старые -> новые). */
     val records: List<LogRecord>
         get() = synchronized(lock) { ring.toList() }
@@ -68,7 +73,7 @@ object AppLogger {
             if (started) return
             started = true
         }
-        scope.launch {
+        drainScope.launch {
             for (line in channel) {
                 try {
                     LogFileSupport.appendLine(line)

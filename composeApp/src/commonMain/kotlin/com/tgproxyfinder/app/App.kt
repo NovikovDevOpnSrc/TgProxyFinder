@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tgproxyfinder.shared.AppModel
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.app.ui.LogScreen
 import com.tgproxyfinder.app.ui.ProxiesScreen
 import com.tgproxyfinder.app.ui.SettingsScreen
@@ -51,6 +52,7 @@ fun App() {
 
     var tab by remember { mutableStateOf(0) }
     var showLog by remember { mutableStateOf(false) }
+    val s by I18n.current.collectAsState()
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -61,19 +63,19 @@ fun App() {
                             selected = tab == 0,
                             onClick = { tab = 0 },
                             icon = { Icon(Icons.Filled.SwapHoriz, contentDescription = null) },
-                            label = { Text("Прокси") },
+                            label = { Text(s.tabProxies) },
                         )
                         NavigationBarItem(
                             selected = tab == 1,
                             onClick = { tab = 1 },
                             icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                            label = { Text("Источники") },
+                            label = { Text(s.tabSources) },
                         )
                         NavigationBarItem(
                             selected = tab == 2,
                             onClick = { tab = 2 },
                             icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                            label = { Text("Настройки") },
+                            label = { Text(s.tabSettings) },
                         )
                     }
                 },

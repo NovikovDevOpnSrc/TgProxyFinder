@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,12 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tgproxyfinder.app.Platform
 import com.tgproxyfinder.shared.AppModel
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.log.AppLogger
 
 /** Полноэкранный просмотр лога ошибок с экспортом файла. */
 @Composable
 fun LogScreen(model: AppModel, onClose: () -> Unit) {
     var records by remember { mutableStateOf(AppLogger.records) }
+    val s by I18n.current.collectAsState()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -52,7 +55,7 @@ fun LogScreen(model: AppModel, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Лог ошибок (${records.size})",
+                    s.logTitle(records.size),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -60,15 +63,15 @@ fun LogScreen(model: AppModel, onClose: () -> Unit) {
                     try {
                         model.postToast(Platform.exportFile("tgproxyfinder-errors.log", AppLogger.exportText()))
                     } catch (e: Exception) {
-                        model.postToast("Не удалось экспортировать: ${e.message}")
+                        model.postToast(s.exportFailedGeneric(e.message))
                     }
                 }) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Экспорт")
+                    Text(s.export)
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = "Закрыть")
+                    Icon(Icons.Filled.Close, contentDescription = s.closeCd)
                 }
             }
 
@@ -79,7 +82,7 @@ fun LogScreen(model: AppModel, onClose: () -> Unit) {
 
             if (records.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Записей пока нет — ошибок не было.")
+                    Text(s.logEmpty)
                 }
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {

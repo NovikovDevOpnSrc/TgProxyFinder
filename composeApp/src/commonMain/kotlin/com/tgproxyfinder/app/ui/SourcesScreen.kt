@@ -1,6 +1,5 @@
 package com.tgproxyfinder.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tgproxyfinder.shared.AppModel
-import com.tgproxyfinder.shared.log.AppLogger
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.model.ProxySource
 
 @Composable
@@ -45,6 +44,7 @@ fun SourcesScreen(model: AppModel) {
     val candidates by model.candidates.collectAsState()
     val busy by model.busy.collectAsState()
     val searchStatus by model.autoSearchStatus.collectAsState()
+    val s by I18n.current.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
 
@@ -59,7 +59,7 @@ fun SourcesScreen(model: AppModel) {
             ) {
                 Icon(Icons.Filled.Refresh, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Обновить все")
+                Text(s.refreshAll)
             }
             TextButton(
                 onClick = { model.runAutoSearch() },
@@ -67,12 +67,12 @@ fun SourcesScreen(model: AppModel) {
             ) {
                 Icon(Icons.Filled.Search, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Автопоиск")
+                Text(s.autoSearch)
             }
             TextButton(onClick = { showAddDialog = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Добавить")
+                Text(s.add)
             }
         }
 
@@ -91,7 +91,7 @@ fun SourcesScreen(model: AppModel) {
             if (candidates.isNotEmpty()) {
                 item {
                     Text(
-                        "Кандидаты автопоиска",
+                        s.candidatesTitle,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     )
@@ -101,7 +101,7 @@ fun SourcesScreen(model: AppModel) {
                         Column(Modifier.padding(12.dp)) {
                             Text(c.repoFullName, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "★ ${c.stars} · найдено прокси: ${c.proxyCount}" +
+                                s.candidateLine(c.stars, c.proxyCount) +
                                     (c.description?.let { " · $it" } ?: ""),
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -113,9 +113,9 @@ fun SourcesScreen(model: AppModel) {
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                             Row {
-                                TextButton(onClick = { model.acceptCandidate(c) }) { Text("Добавить") }
+                                TextButton(onClick = { model.acceptCandidate(c) }) { Text(s.add) }
                                 TextButton(onClick = { model.excludeCandidate(c) }) {
-                                    Text("Исключить навсегда")
+                                    Text(s.excludeForever)
                                 }
                             }
                         }
@@ -123,7 +123,7 @@ fun SourcesScreen(model: AppModel) {
                 }
                 item {
                     Text(
-                        "Мои источники",
+                        s.mySources,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     )
@@ -139,12 +139,12 @@ fun SourcesScreen(model: AppModel) {
         var url by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("Новый источник") },
+            title = { Text(s.newSourceTitle) },
             text = {
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("Ссылка на список (raw GitHub или любой URL)") },
+                    label = { Text(s.sourceUrlLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -152,10 +152,10 @@ fun SourcesScreen(model: AppModel) {
             confirmButton = {
                 TextButton(onClick = {
                     if (model.addSource(url)) showAddDialog = false
-                }) { Text("Добавить") }
+                }) { Text(s.add) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Отмена") }
+                TextButton(onClick = { showAddDialog = false }) { Text(s.cancel) }
             },
         )
     }
@@ -163,6 +163,7 @@ fun SourcesScreen(model: AppModel) {
 
 @Composable
 private fun SourceRow(source: ProxySource, model: AppModel) {
+    val s by I18n.current.collectAsState()
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -179,13 +180,13 @@ private fun SourceRow(source: ProxySource, model: AppModel) {
                     buildString {
                         append(
                             when (source.lastFetchOk) {
-                                null -> "ещё не обновлялся"
-                                true -> "ок · прокси: ${source.lastProxyCount}"
-                                false -> "ошибка"
+                                null -> s.srcNeverFetched
+                                true -> s.srcOk(source.lastProxyCount)
+                                false -> s.srcError
                             },
                         )
-                        if (source.origin == "seed") append(" · стартовый")
-                        if (source.origin == "auto") append(" · автопоиск")
+                        if (source.origin == "seed") append(s.srcSeed)
+                        if (source.origin == "auto") append(s.srcAuto)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (source.lastFetchOk == false) MaterialTheme.colorScheme.error
@@ -206,7 +207,7 @@ private fun SourceRow(source: ProxySource, model: AppModel) {
                 onCheckedChange = { model.toggleSource(source.id) },
             )
             IconButton(onClick = { model.removeSource(source.id) }) {
-                Icon(Icons.Filled.Delete, contentDescription = "Удалить")
+                Icon(Icons.Filled.Delete, contentDescription = s.deleteCd)
             }
         }
     }

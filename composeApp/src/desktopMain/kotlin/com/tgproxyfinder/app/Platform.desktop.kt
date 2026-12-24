@@ -3,6 +3,7 @@ package com.tgproxyfinder.app
 import com.tgproxyfinder.app.checker.TdlightProxyChecker
 import com.tgproxyfinder.shared.AppModel
 import com.tgproxyfinder.shared.checker.ProxyChecker
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.log.AppLogger
 import kotlinx.coroutines.CoroutineScope
 import java.awt.Desktop
@@ -27,7 +28,7 @@ actual object Platform {
         } catch (e: Exception) {
             AppLogger.error(AppLogger.Category.APP, "Не удалось открыть ссылку $link", e)
             throw IllegalStateException(
-                "Не удалось открыть Telegram. Убедитесь, что Telegram Desktop установлен (${e.message})",
+                I18n.current.value.openTgLinkError(e.message),
             )
         }
     }
@@ -41,14 +42,14 @@ actual object Platform {
         val dialog = FileDialog(null as Frame?, "Сохранение файла", FileDialog.SAVE)
         dialog.file = defaultName
         dialog.isVisible = true // модальный диалог
-        val fileName = dialog.file ?: return "Экспорт отменён"
+        val fileName = dialog.file ?: return I18n.current.value.exportCancelled
         val dir = dialog.directory ?: System.getProperty("user.home")
         val target = File(dir, fileName)
         target.writeText(content)
         if (Desktop.getDesktop().isSupported(Desktop.Action.BROWSE_FILE_DIR)) {
             Desktop.getDesktop().browseFileDirectory(target.parentFile)
         }
-        return "Файл сохранён: ${target.absolutePath}"
+        return I18n.current.value.fileSaved(target.absolutePath)
     }
 }
 

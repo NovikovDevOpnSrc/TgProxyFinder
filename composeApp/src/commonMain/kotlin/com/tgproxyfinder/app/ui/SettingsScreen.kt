@@ -1,5 +1,6 @@
 package com.tgproxyfinder.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,11 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tgproxyfinder.app.Platform
 import com.tgproxyfinder.shared.AppModel
+import com.tgproxyfinder.shared.BuildInfo
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.log.AppLogger
 
 @Composable
 fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
     val settings by model.settings.collectAsState()
+    val s by I18n.current.collectAsState()
 
     var timeout by remember(settings.checkTimeoutSec) { mutableStateOf(settings.checkTimeoutSec.toString()) }
     var parallelism by remember(settings.parallelism) { mutableStateOf(settings.parallelism.toString()) }
@@ -46,21 +51,21 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
     ) {
-        Text("Проверка прокси", fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text(s.sectionCheck, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         Card {
             Column(Modifier.padding(12.dp)) {
-                Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = timeout,
                         onValueChange = { timeout = it.filter(Char::isDigit).take(3) },
-                        label = { Text("Таймаут, сек") },
+                        label = { Text(s.timeoutLabel) },
                         singleLine = true,
                         modifier = Modifier.width(140.dp),
                     )
                     OutlinedTextField(
                         value = parallelism,
                         onValueChange = { parallelism = it.filter(Char::isDigit).take(3) },
-                        label = { Text("Параллельно") },
+                        label = { Text(s.parallelismLabel) },
                         singleLine = true,
                         modifier = Modifier.width(140.dp),
                     )
@@ -69,7 +74,7 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
                         onValueChange = {
                             dcId = it.filter(Char::isDigit).take(1).ifEmpty { "" }
                         },
-                        label = { Text("DC (1-5)") },
+                        label = { Text(s.dcLabel) },
                         singleLine = true,
                         modifier = Modifier.width(110.dp),
                     )
@@ -77,21 +82,19 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
                 OutlinedTextField(
                     value = autoRemove,
                     onValueChange = { autoRemove = it.filter(Char::isDigit).take(2) },
-                    label = { Text("Автоудаление мёртвых после N неудач (0 — выкл.)") },
+                    label = { Text(s.autoRemoveLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
                 OutlinedTextField(
                     value = skipChecked,
                     onValueChange = { skipChecked = it.filter(Char::isDigit).take(5) },
-                    label = { Text("Не перепроверять проверенных N минут (0 — выкл.)") },
+                    label = { Text(s.skipRecentLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
                 Text(
-                    "Проверка выполняется нативной библиотекой Telegram (TDLib, метод testProxy).\n" +
-                        "Порог «не перепроверять» добавляет пункт в меню кнопки «Проверить»; " +
-                        "«Только непроверенные» доступен всегда.",
+                    s.checkHelp,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -99,18 +102,30 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
             }
         }
 
-        Text("Автопоиск источников", fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        // выбор языка интерфейса: применяется сразу, без перезапуска
+        Text(s.sectionLang, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("auto" to s.langAuto, "ru" to s.langRu, "en" to s.langEn).forEach { (code, label) ->
+                FilterChip(
+                    selected = settings.lang == code,
+                    onClick = { model.updateSettings { it.copy(lang = code) } },
+                    label = { Text(label) },
+                )
+            }
+        }
+
+        Text(s.sectionAutoSearch, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         Card {
             Column(Modifier.padding(12.dp)) {
                 OutlinedTextField(
                     value = token,
                     onValueChange = { token = it },
-                    label = { Text("GitHub-токен (необязательно, повышает лимиты API)") },
+                    label = { Text(s.tokenLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Без токена поиск ограничен ~10 запросами/мин к GitHub API.",
+                    s.tokenHelp,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -129,46 +144,44 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
                     githubToken = token.trim(),
                 )
             }
-            model.postToast("Настройки сохранены")
+            model.postToast(s.settingsSaved)
         }) {
             Icon(Icons.Filled.Save, contentDescription = null)
             Spacer(Modifier.width(6.dp))
-            Text("Сохранить настройки")
+            Text(s.saveSettings)
         }
 
-        Text("Диагностика", fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text(s.sectionDiag, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         Card {
             Column(Modifier.padding(12.dp)) {
                 Text(
-                    "Ошибки загрузки источников, парсинга, проверки прокси и GitHub API " +
-                        "записываются в файл лога.",
+                    s.diagHelp,
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row {
                     TextButton(onClick = onShowLog) {
                         Icon(Icons.Filled.Description, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Просмотреть лог")
+                        Text(s.viewLog)
                     }
                     TextButton(onClick = {
                         try {
                             model.postToast(Platform.exportFile("tgproxyfinder-errors.log", AppLogger.exportText()))
                         } catch (e: Exception) {
                             AppLogger.error(AppLogger.Category.APP, "Экспорт лога не удался", e)
-                            model.postToast("Не удалось экспортировать лог: ${e.message}")
+                            model.postToast(I18n.current.value.logExportFailed(e.message))
                         }
                     }) {
                         Icon(Icons.Filled.Share, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Экспорт файла лога")
+                        Text(s.exportLogFile)
                     }
                 }
             }
         }
 
         Text(
-            "TgProxyFinder ${com.tgproxyfinder.shared.BuildInfo.FULL_VERSION} · ${Platform.name}\n" +
-                "Платформа проверки: TDLib (нативная библиотека Telegram)",
+            "TgProxyFinder ${BuildInfo.FULL_VERSION} · ${Platform.name}\n" + s.footerNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 16.dp),

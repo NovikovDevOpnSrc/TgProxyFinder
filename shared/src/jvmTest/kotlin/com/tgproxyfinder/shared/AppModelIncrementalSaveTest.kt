@@ -81,8 +81,17 @@ class AppModelIncrementalSaveTest {
         }
         assertTrue(model.checkRunning, "проверка должна ещё идти, пока блокирующая запись не отвечена")
 
-        // статус 200-й и 400-й записи уже должен быть на диске (SAVE_EVERY = 200)
-        val json = FileIo.readTextOrNull("proxies.json")
+        // статус 200-й и 400-й записи уже должен быть на диске (SAVE_EVERY = 200);
+        // чтение ретраится — на Windows попадает в окно атомарной замены файла
+        var json: String? = null
+        runBlocking {
+            withTimeout(10_000) {
+                while (json == null) {
+                    json = FileIo.readTextOrNull("proxies.json")
+                    if (json == null) delay(50)
+                }
+            }
+        }
         assertNotNull(json, "proxies.json должен существовать до конца проверки")
         assertTrue(json.contains("\"lastCheckAt\""), "в файле должны быть проверенные статусы")
 

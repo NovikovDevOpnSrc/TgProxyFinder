@@ -82,6 +82,8 @@ data class AppSettings(
     val autoRemoveDeadAfter: Int = 0,
     /** Область «пропустить проверенных»: не перепроверять прокси, проверенные менее N минут назад (0 = выкл.) */
     val skipCheckedWithinMin: Int = 0,
+    /** Язык интерфейса: "auto" (по языку системы) | "ru" | "en" */
+    val lang: String = "auto",
 )
 
 /** Кандидат, найденный автопоиском на GitHub. */

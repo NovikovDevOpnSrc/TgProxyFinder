@@ -50,17 +50,32 @@ import com.tgproxyfinder.shared.AppModel
 import com.tgproxyfinder.shared.checker.CheckScopes
 import com.tgproxyfinder.shared.export.ExportFormat
 import com.tgproxyfinder.shared.export.ProxyExport
+import com.tgproxyfinder.shared.i18n.AppStrings
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.link.TgLinks
 import com.tgproxyfinder.shared.model.AliveStatus
 import com.tgproxyfinder.shared.model.ProxyEntry
 import com.tgproxyfinder.shared.model.ProxyType
 
-private enum class StatusFilter(val title: String) {
-    ALL("Все"), ALIVE("Живые"), DEAD("Мёртвые"), UNKNOWN("Не проверенные")
+private enum class StatusFilter {
+    ALL, ALIVE, DEAD, UNKNOWN;
+
+    fun title(s: AppStrings): String = when (this) {
+        ALL -> s.filterAll
+        ALIVE -> s.filterAlive
+        DEAD -> s.filterDead
+        UNKNOWN -> s.filterUnknown
+    }
 }
 
-private enum class TypeFilter(val title: String) {
-    ALL("Все типы"), MTPROTO("MTProto"), SOCKS5("SOCKS5")
+private enum class TypeFilter {
+    ALL, MTPROTO, SOCKS5;
+
+    fun title(s: AppStrings): String = when (this) {
+        ALL -> s.filterAllTypes
+        MTPROTO -> "MTProto"
+        SOCKS5 -> "SOCKS5"
+    }
 }
 
 @Composable
@@ -69,6 +84,7 @@ fun ProxiesScreen(model: AppModel) {
     val progress by model.checkProgress.collectAsState()
     val busy by model.busy.collectAsState()
     val settings by model.settings.collectAsState()
+    val s by I18n.current.collectAsState()
 
     var statusFilter by remember { mutableStateOf(StatusFilter.ALL) }
     var typeFilter by remember { mutableStateOf(TypeFilter.ALL) }
@@ -119,7 +135,7 @@ fun ProxiesScreen(model: AppModel) {
             ) {
                 Icon(Icons.Filled.Refresh, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Обновить")
+                Text(s.refresh)
             }
             TextButton(
                 onClick = { model.checkProxies(filtered) },
@@ -127,28 +143,28 @@ fun ProxiesScreen(model: AppModel) {
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Проверить (${filtered.size})")
+                Text(s.checkButton(filtered.size))
             }
             Box {
                 IconButton(
                     onClick = { checkMenuOpen = true },
                     enabled = progress == null && filtered.isNotEmpty(),
                 ) {
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Область проверки")
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = s.checkScopeCd)
                 }
                 DropdownMenu(
                     expanded = checkMenuOpen,
                     onDismissRequest = { checkMenuOpen = false },
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Все показанные (${filtered.size})") },
+                        text = { Text(s.scopeAll(filtered.size)) },
                         onClick = {
                             checkMenuOpen = false
                             model.checkProxies(filtered)
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Только непроверенные (${unchecked.size})") },
+                        text = { Text(s.scopeUnchecked(unchecked.size)) },
                         enabled = unchecked.isNotEmpty(),
                         onClick = {
                             checkMenuOpen = false
@@ -159,8 +175,7 @@ fun ProxiesScreen(model: AppModel) {
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "Пропустить проверенных < ${settings.skipCheckedWithinMin} мин " +
-                                        "(${skipRecent.size})",
+                                    s.scopeSkipRecent(settings.skipCheckedWithinMin, skipRecent.size),
                                 )
                             },
                             enabled = skipRecent.isNotEmpty(),
@@ -174,13 +189,13 @@ fun ProxiesScreen(model: AppModel) {
             }
             if (progress != null) {
                 IconButton(onClick = { model.cancelCheck() }) {
-                    Icon(Icons.Filled.Stop, contentDescription = "Остановить")
+                    Icon(Icons.Filled.Stop, contentDescription = s.stop)
                 }
             }
             TextButton(onClick = { model.removeDead() }) {
                 Icon(Icons.Filled.Delete, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Убрать мёртвые")
+                Text(s.removeDead)
             }
             TextButton(
                 onClick = { showExportDialog = true },
@@ -188,7 +203,7 @@ fun ProxiesScreen(model: AppModel) {
             ) {
                 Icon(Icons.Filled.FileDownload, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Экспорт")
+                Text(s.export)
             }
         }
 
@@ -201,7 +216,7 @@ fun ProxiesScreen(model: AppModel) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Проверено ${p.done} из ${p.total} · живых ${p.alive} · мёртвых ${p.dead}",
+                    s.progressLine(p.done, p.total, p.alive, p.dead),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
@@ -217,7 +232,7 @@ fun ProxiesScreen(model: AppModel) {
                 FilterChip(
                     selected = statusFilter == f,
                     onClick = { statusFilter = f },
-                    label = { Text(f.title) },
+                    label = { Text(f.title(s)) },
                 )
             }
         }
@@ -229,13 +244,13 @@ fun ProxiesScreen(model: AppModel) {
                 FilterChip(
                     selected = typeFilter == f,
                     onClick = { typeFilter = f },
-                    label = { Text(f.title) },
+                    label = { Text(f.title(s)) },
                 )
             }
         }
 
         Text(
-            "Всего ${proxies.size} · живых $aliveCount · показано ${filtered.size}",
+            s.totalsLine(proxies.size, aliveCount, filtered.size),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 12.dp),
         )
@@ -247,7 +262,7 @@ fun ProxiesScreen(model: AppModel) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    "Список прокси пуст.\nОткройте вкладку «Источники» и нажмите «Обновить все».",
+                    s.proxiesEmpty,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
@@ -270,7 +285,7 @@ fun ProxiesScreen(model: AppModel) {
                     val content = ProxyExport.content(filtered, format)
                     model.postToast(Platform.exportFile(ProxyExport.defaultFileName(format), content))
                 } catch (e: Exception) {
-                    model.postToast("Экспорт не удался: ${e.message}")
+                    model.postToast(I18n.current.value.exportFailed(e.message))
                 }
             },
         )
@@ -280,14 +295,15 @@ fun ProxiesScreen(model: AppModel) {
 /** Диалог выбора формата экспорта отображаемого списка прокси. */
 @Composable
 private fun ExportDialog(count: Int, onDismiss: () -> Unit, onExport: (ExportFormat) -> Unit) {
+    val s by I18n.current.collectAsState()
     var format by remember { mutableStateOf(ExportFormat.TG_LINKS) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Экспорт прокси ($count)") },
+        title = { Text(s.exportDialogTitle(count)) },
         text = {
             Column {
                 Text(
-                    "Экспортируются прокси, отображаемые с текущими фильтрами.",
+                    s.exportDialogHint,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
@@ -297,22 +313,29 @@ private fun ExportDialog(count: Int, onDismiss: () -> Unit, onExport: (ExportFor
                         modifier = Modifier.fillMaxWidth().clickable { format = f },
                     ) {
                         RadioButton(selected = format == f, onClick = { format = f })
-                        Text(f.title)
+                        Text(
+                            when (f) {
+                                ExportFormat.TG_LINKS -> s.exportFormatTgLinks
+                                ExportFormat.PLAIN -> s.exportFormatPlain
+                                ExportFormat.JSON -> s.exportFormatJson
+                            },
+                        )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onExport(format) }) { Text("Экспортировать") }
+            TextButton(onClick = { onExport(format) }) { Text(s.doExport) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(s.cancel) }
         },
     )
 }
 
 @Composable
 private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
+    val s by I18n.current.collectAsState()
     Card(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
@@ -338,9 +361,9 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                 }
                 Text(
                     when (entry.alive) {
-                        AliveStatus.ALIVE -> "живой · ${entry.lastLatencyMs ?: "?"} мс"
-                        AliveStatus.DEAD -> "не работает"
-                        AliveStatus.UNKNOWN -> "не проверен"
+                        AliveStatus.ALIVE -> s.statusAlive(entry.lastLatencyMs)
+                        AliveStatus.DEAD -> s.statusDead
+                        AliveStatus.UNKNOWN -> s.statusUnknown
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = when (entry.alive) {
@@ -354,22 +377,22 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                 try {
                     Platform.openTgLink(TgLinks.build(entry))
                 } catch (e: Exception) {
-                    model.postToast(e.message ?: "Не удалось открыть Telegram")
+                    model.postToast(e.message ?: s.openTgFailed)
                 }
             }) {
                 Icon(Icons.Filled.Send, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
-                Text("В Telegram")
+                Text(s.toTelegram)
             }
             IconButton(onClick = {
                 try {
                     Platform.copyToClipboard(TgLinks.build(entry))
-                    model.postToast("Ссылка скопирована")
+                    model.postToast(s.linkCopied)
                 } catch (e: Exception) {
-                    model.postToast("Не удалось скопировать: ${e.message}")
+                    model.postToast(I18n.current.value.copyFailed(e.message))
                 }
             }) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = "Копировать ссылку")
+                Icon(Icons.Filled.ContentCopy, contentDescription = s.copyLinkCd)
             }
         }
     }

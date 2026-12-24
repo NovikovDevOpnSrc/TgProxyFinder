@@ -5,6 +5,7 @@ import com.tgproxyfinder.shared.checker.CheckResult
 import com.tgproxyfinder.shared.checker.ProxyChecker
 import com.tgproxyfinder.shared.fetch.FetchPipeline
 import com.tgproxyfinder.shared.github.GithubSourceFinder
+import com.tgproxyfinder.shared.i18n.I18n
 import com.tgproxyfinder.shared.log.AppLogger
 import com.tgproxyfinder.shared.model.AliveStatus
 import com.tgproxyfinder.shared.model.AppSettings
@@ -60,10 +61,14 @@ class AppModel(
     private var running = false
 
     init {
+        I18n.apply(settings.value.lang)
         loadProxies()
         AppLogger.start(scope)
         AppLogger.info(AppLogger.Category.APP, "Приложение запущено. Прокси в базе: ${proxies.value.size}")
     }
+
+    /** Текущие строки интерфейса (язык из настроек). */
+    private val s get() = I18n.current.value
 
     // ------------------------------------------------------------ сообщения UI
 
@@ -82,11 +87,11 @@ class AppModel(
         if (!trimmed.startsWith("http://", ignoreCase = true) &&
             !trimmed.startsWith("https://", ignoreCase = true)
         ) {
-            postToast("Ссылка должна начинаться с http:// или https://")
+            postToast(s.urlMustBeHttp)
             return false
         }
         if (sources.value.any { it.url.equals(trimmed, ignoreCase = true) }) {
-            postToast("Этот источник уже есть в списке")
+            postToast(s.sourceExists)
             return false
         }
         val updated = sources.value + ProxySource(
@@ -97,7 +102,7 @@ class AppModel(
         )
         sources.value = updated
         sourceRepo.save(updated)
-        postToast("Источник добавлен")
+        postToast(s.sourceAdded)
         return true
     }
 
@@ -110,7 +115,7 @@ class AppModel(
         }
         emitProxies()
         saveProxies()
-        postToast("Источник удалён вместе с его прокси")
+        postToast(s.sourceRemoved)
     }
 
     fun toggleSource(id: String) {
@@ -120,7 +125,7 @@ class AppModel(
     }
 
     fun refreshSources() {
-        if (!beginWork("Обновление источников…")) return
+        if (!beginWork(s.refreshingSources)) return
         scope.launch(Dispatchers.Default) {
             try {
                 val fetcher = FetchPipeline(http)
@@ -152,10 +157,10 @@ class AppModel(
                     emitProxies()
                 }
                 saveProxies()
-                postToast("Источники обновлены: новых прокси $newCount, всего ${proxyMap.size}")
+                postToast(s.sourcesRefreshed(newCount, proxyMap.size))
             } catch (e: Exception) {
                 AppLogger.error(AppLogger.Category.FETCH, "Обновление источников прервано", e)
-                postToast("Ошибка обновления: ${e.message}")
+                postToast(s.refreshFailed(e.message))
             } finally {
                 endWork()
             }
@@ -192,15 +197,15 @@ class AppModel(
 
     fun checkProxies(entries: List<ProxyEntry>) {
         if (entries.isEmpty()) {
-            postToast("Нет прокси для проверки")
+            postToast(s.noProxiesToCheck)
             return
         }
         if (checkJob?.isActive == true) {
-            postToast("Проверка уже идёт")
+            postToast(s.checkAlreadyRunning)
             return
         }
         if (!checker.available) {
-            postToast("Библиотека Telegram недоступна")
+            postToast(s.tdlibUnavailable)
             return
         }
         val settingsSnapshot = settings.value
@@ -265,7 +270,7 @@ class AppModel(
             try {
                 jobs.joinAll()
                 applyAutoRemove(settingsSnapshot.autoRemoveDeadAfter)
-                postToast("Проверка завершена: живых ${aliveCounter.value}, мёртвых ${deadCounter.value} из $total")
+                postToast(s.checkDone(aliveCounter.value, deadCounter.value, total))
                 AppLogger.info(
                     AppLogger.Category.CHECK,
                     "Проверка завершена: $total прокси, живых ${aliveCounter.value}, мёртвых ${deadCounter.value}",
@@ -284,7 +289,7 @@ class AppModel(
     fun cancelCheck() {
         checkJob?.cancel()
         checkProgress.value = null // мгновенно убираем прогресс-бар
-        postToast("Проверка остановлена")
+        postToast(s.checkStopped)
     }
 
     /** Идёт ли проверка прямо сейчас. */
@@ -311,13 +316,13 @@ class AppModel(
         }
         emitProxies()
         saveProxies()
-        postToast("Мёртвые прокси удалены")
+        postToast(s.deadRemoved)
     }
 
     // ------------------------------------------------------------ автопоиск
 
     fun runAutoSearch() {
-        if (!beginWork("Автопоиск источников…")) return
+        if (!beginWork(s.autoSearching)) return
         scope.launch(Dispatchers.Default) {
             try {
                 val finder = GithubSourceFinder(http, settings.value.githubToken.takeIf { it.isNotBlank() })
@@ -328,12 +333,12 @@ class AppModel(
                 )
                 candidates.value = found
                 postToast(
-                    if (found.isEmpty()) "Новые источники не найдены"
-                    else "Найдено кандидатов: ${found.size}",
+                    if (found.isEmpty()) s.noCandidates
+                    else s.candidatesFound(found.size),
                 )
             } catch (e: Exception) {
                 AppLogger.error(AppLogger.Category.GITHUB, "Автопоиск завершился ошибкой", e)
-                postToast("Ошибка автопоиска: ${e.message}")
+                postToast(s.autoSearchFailed(e.message))
             } finally {
                 autoSearchStatus.value = null
                 endWork()
@@ -351,7 +356,7 @@ class AppModel(
         sources.value = updated
         sourceRepo.save(updated)
         candidates.value = candidates.value.filterNot { it.rawUrl == candidate.rawUrl }
-        postToast("Источник добавлен: ${candidate.repoFullName}")
+        postToast(s.candidateAdded(candidate.repoFullName))
     }
 
     fun excludeCandidate(candidate: SourceCandidate) {
@@ -362,7 +367,7 @@ class AppModel(
         )
         sourceRepo.saveExclusions(exclusions.value)
         candidates.value = candidates.value.filterNot { it.repoFullName == candidate.repoFullName }
-        postToast("Репозиторий ${candidate.repoFullName} исключён из будущих поисков")
+        postToast(s.candidateExcluded(candidate.repoFullName))
     }
 
     // ------------------------------------------------------------ настройки
@@ -370,6 +375,7 @@ class AppModel(
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
         settings.value = transform(settings.value)
         store.save("settings.json", settings.value, AppSettings.serializer())
+        I18n.apply(settings.value.lang)
     }
 
     // ------------------------------------------------------------ хранение
@@ -396,7 +402,7 @@ class AppModel(
 
     private fun beginWork(label: String): Boolean = synchronized(this) {
         if (running) {
-            postToast("Уже выполняется другая операция")
+            postToast(s.anotherOperation)
             false
         } else {
             running = true

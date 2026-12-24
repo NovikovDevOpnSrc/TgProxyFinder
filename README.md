@@ -30,7 +30,8 @@
   `logs/errors.log` (с ротацией при 2 МБ); из настроек лог можно посмотреть
   и выгрузить в файл (Windows — диалог сохранения, Android — системный шеринг).
 
-Текущая версия: **1.2.0**.
+Текущая версия: **1.3.0**. Интерфейс — **русский и английский** (выбор в
+настройках, по умолчанию — язык системы).
 
 ## Как пользоваться
 
@@ -158,6 +159,47 @@ composeApp/                # UI (Compose Multiplatform)
   (проверка честно это покажет; сырой SOCKS5-зонд подтверждает то же поведение).
 - Автопоиск без GitHub-токена ограничен лимитами API (~10 поисковых запросов/мин);
   токен можно указать в настройках.
+
+## English
+
+TgProxyFinder is a cross-platform (Windows + Android) application for finding
+and checking Telegram proxies (MTProto and SOCKS5). The interface is available
+in Russian and English (selectable in Settings; follows the system language
+by default).
+
+What it does:
+
+- **Sources** — proxy lists are downloaded from configurable URLs
+  (GitHub-hosted lists and others); new sources can be discovered
+  automatically via the GitHub API, and unwanted repositories can be excluded
+  forever.
+- **Checking** — every proxy is verified by the native Telegram library
+  (TDLib, the `testProxy` method): a real request to Telegram data centers
+  through the proxy, no account or login required. Check scopes: all shown /
+  unchecked only / skip proxies checked recently (configurable threshold).
+- **Background checks (Android)** — a foreground service shows the progress
+  in a notification with a Stop button; statuses are saved to disk
+  incrementally every 200 checked items, so an interrupted pass loses
+  nothing.
+- **Connecting** — the "To Telegram" button opens a native
+  `tg://proxy` / `tg://socks` link; on Windows the link goes straight to
+  Telegram.exe.
+- **Export** — the filtered list can be exported as tg:// links, a plain
+  `host:port` list, or JSON.
+- **Error log** — fetch/parse/check errors are written to a rotating log file
+  that can be viewed and exported from Settings.
+
+Typical flow: **Refresh** → **Check** → filter **Alive** → pick the proxy
+with the lowest latency → **To Telegram**.
+
+Supported list formats (auto-detected): JSON arrays, `host:port`,
+`host:port:user:pass`, `user:pass@host:port`, `socks5://…`,
+`host:port:secret` (MTProto), `tg://…` and `https://t.me/…` links.
+
+Building: JDK 17 + Android SDK (platform 36); see the Gradle tasks in the
+section above. CI (GitHub Actions) builds a signed APK, a portable Windows
+build and `.msi`/`.exe` installers on every push; pushing a `v*` tag
+publishes a GitHub Release.
 
 ## Лицензия
 
