@@ -94,9 +94,9 @@
 (платформа 36, `local.properties → sdk.dir`).
 
 ```bash
-# Windows-приложение (портативный zip со встроенной JRE, без установки):
+# Windows-приложение (портативная сборка со встроенной JRE, без установки):
 ./gradlew :composeApp:packageReleaseDistributionForCurrentOS
-# результат: composeApp/build/compose/binaries/release/*.zip → распаковать и запустить TgProxyFinder.exe
+# результат: composeApp/build/compose/binaries/main-release/app/TgProxyFinder/ → запустить TgProxyFinder.exe
 
 # Windows-приложение для запуска из среды разработки:
 ./gradlew :composeApp:run
