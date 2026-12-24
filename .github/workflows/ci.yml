@@ -78,8 +78,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: .\gradlew.bat :composeApp:createReleaseDistributable --console=plain
         shell: pwsh
+      - name: Аргументы jpackage (диагностика при падении)
+        if: failure()
+        run: Get-Content composeApp\build\compose\tmp\createReleaseDistributable.args.txt -ErrorAction SilentlyContinue
+        shell: pwsh
+      - name: Лог ошибок jpackage (диагностика при падении)
+        if: failure()
+        run: Get-ChildItem composeApp\build\compose\logs\createReleaseDistributable\*-err.txt -ErrorAction SilentlyContinue | Get-Content
+        shell: pwsh
       - name: Что собралось (диагностика)
-        run: Get-ChildItem -Recurse composeApp\build\compose\binaries | Select-Object -ExpandProperty FullName
+        run: Get-ChildItem -Recurse composeApp\build\compose\binaries -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
