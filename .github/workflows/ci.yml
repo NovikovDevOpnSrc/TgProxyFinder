@@ -123,8 +123,11 @@ jobs:
           cd dist
           Move-Item composeApp-release.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-release.apk"
           Move-Item composeApp-debug.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-debug.apk"
-          Compress-Archive -Path app/TgProxyFinder -DestinationPath "TgProxyFinder-${env:GITHUB_REF_NAME}-windows-portable.zip"
-          Remove-Item -Recurse -Force app
+          # артефакт хранит TgProxyFinder/** (общий корень app срезается), но
+          # допускаем и старую раскладку app/TgProxyFinder
+          $portable = if (Test-Path TgProxyFinder) { "TgProxyFinder" } else { "app/TgProxyFinder" }
+          Compress-Archive -Path $portable -DestinationPath "TgProxyFinder-${env:GITHUB_REF_NAME}-windows-portable.zip"
+          if (Test-Path app) { Remove-Item -Recurse -Force app }
           Get-ChildItem | Select-Object -ExpandProperty Name
         shell: pwsh
       - uses: softprops/action-gh-release@v2
