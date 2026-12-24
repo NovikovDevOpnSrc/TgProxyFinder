@@ -126,7 +126,10 @@ compose.desktop {
             // MSI допускает поля версии только до 65535 — автобилд-штамп (ГГММДДЧЧ)
             // не влезает, поэтому для установщиков используется чистая appVersion
             packageVersion = rootProject.extra["appVersion"] as String
-            description = "Поиск и проверка прокси для Telegram"
+            // LGHT0311: MSI-база jpackage жёстко в code page 1252 — кириллица здесь
+            // падает на этапе light.exe (код 311). Русское описание живёт в самом
+            // приложении и README, в метаданных установщика — только ASCII.
+            description = "Telegram proxy finder and checker"
             vendor = "TgProxyFinder"
             windows {
                 menu = true
