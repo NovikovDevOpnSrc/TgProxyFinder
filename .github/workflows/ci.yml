@@ -118,7 +118,20 @@ jobs:
         with:
           merge-multiple: true
           path: dist
+      - name: Упаковать portable в zip и переименовать APK
+        run: |
+          cd dist
+          Move-Item composeApp-release.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-release.apk"
+          Move-Item composeApp-debug.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-debug.apk"
+          Compress-Archive -Path app/TgProxyFinder -DestinationPath "TgProxyFinder-${env:GITHUB_REF_NAME}-windows-portable.zip"
+          Remove-Item -Recurse -Force app
+          Get-ChildItem | Select-Object -ExpandProperty Name
+        shell: pwsh
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/**
+          files: |
+            dist/*.apk
+            dist/*.msi
+            dist/*.exe
+            dist/*.zip
           generate_release_notes: true
