@@ -136,6 +136,7 @@ compose.desktop {
                 shortcut = true
                 dirChooser = true
                 upgradeUuid = "8f2d2b1e-6b1a-4c0f-9d3a-2f9f6a5b7d01"
+                iconFile = file("icons/TgProxyFinder.ico")
             }
         }
     }

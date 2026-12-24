@@ -123,8 +123,11 @@ jobs:
           cd dist
           Move-Item composeApp-release.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-release.apk"
           Move-Item composeApp-debug.apk "TgProxyFinder-${env:GITHUB_REF_NAME}-android-debug.apk"
-          # установщики приходят в подпапках msi/, exe/ — выравниваем в корень
-          Get-ChildItem -Recurse -Include *.msi,*.exe | Move-Item -Destination . -Force
+          # установщики приходят в подпапках msi/, exe/ — выравниваем в корень.
+          # ВАЖНО: только из этих подпапок — рекурсивный *.exe цепляет портативный
+          # лаунчер TgProxyFinder/TgProxyFinder.exe, и zip остаётся без него.
+          if (Test-Path msi) { Move-Item msi\*.msi . -Force }
+          if (Test-Path exe) { Move-Item exe\*.exe . -Force }
           # артефакт portable хранит TgProxyFinder/** (общий корень app срезается)
           $portable = if (Test-Path TgProxyFinder) { "TgProxyFinder" } else { "app/TgProxyFinder" }
           Compress-Archive -Path $portable -DestinationPath "TgProxyFinder-${env:GITHUB_REF_NAME}-windows-portable.zip"
