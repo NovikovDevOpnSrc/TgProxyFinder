@@ -1,5 +1,7 @@
 # TgProxyFinder — поиск и проверка прокси для Telegram
 
+[![CI](https://github.com/NovikovDevOpnSrc/TgProxyFinder/actions/workflows/ci.yml/badge.svg)](https://github.com/NovikovDevOpnSrc/TgProxyFinder/actions/workflows/ci.yml)
+
 Кроссплатформенное приложение (Windows + Android) для поиска, проверки и добавления
 прокси в Telegram:
 
