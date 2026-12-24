@@ -84,11 +84,11 @@ jobs:
         shell: pwsh
       - name: Аргументы jpackage (диагностика при падении)
         if: failure()
-        run: Get-Content composeApp\build\compose\tmp\createReleaseDistributable.args.txt -ErrorAction SilentlyContinue
+        run: Get-ChildItem composeApp\build\compose\tmp -Filter *.args.txt -ErrorAction SilentlyContinue | ForEach-Object { "`n=== $($_.Name) ==="; Get-Content $_ }
         shell: pwsh
-      - name: Лог ошибок jpackage (диагностика при падении)
+      - name: Логи jpackage (диагностика при падении)
         if: failure()
-        run: Get-ChildItem composeApp\build\compose\logs\createReleaseDistributable\*-err.txt -ErrorAction SilentlyContinue | Get-Content
+        run: Get-ChildItem composeApp\build\compose\logs -Recurse -Include *-err.txt,*-out.txt -ErrorAction SilentlyContinue | ForEach-Object { "`n=== $($_.FullName) ==="; Get-Content $_ | Select-Object -First 40 }
         shell: pwsh
       - name: Что собралось (диагностика)
         run: Get-ChildItem -Recurse composeApp\build\compose\binaries -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
