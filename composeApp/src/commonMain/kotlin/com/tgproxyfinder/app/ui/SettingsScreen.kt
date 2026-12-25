@@ -181,7 +181,7 @@ fun SettingsScreen(model: AppModel, onShowLog: () -> Unit) {
         }
 
         Text(
-            "TgProxyFinder ${BuildInfo.FULL_VERSION} · ${Platform.name}\n" + s.footerNote,
+            "Tg Proxy Finder ${BuildInfo.FULL_VERSION} · ${Platform.name}\n" + s.footerNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 16.dp),

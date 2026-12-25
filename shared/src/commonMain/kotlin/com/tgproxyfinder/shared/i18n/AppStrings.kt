@@ -255,14 +255,14 @@ object RuStrings : AppStrings {
     override fun candidateExcluded(repo: String) = "Репозиторий $repo исключён из будущих поисков"
     override fun autoSearchFailed(e: String?) = "Ошибка автопоиска: $e"
     override val notifChannel = "Проверка прокси"
-    override val notifTitle = "TgProxyFinder — идёт проверка"
+    override val notifTitle = "Tg Proxy Finder — идёт проверка"
     override val notifStart = "Проверка прокси запущена"
     override fun shareDialogOpened(name: String) = "Открыт диалог отправки $name"
     override fun fileSaved(path: String) = "Файл сохранён: $path"
     override val exportCancelled = "Экспорт отменён"
     override val openTgLinkError1 = "Telegram не установлен или не открывает tg://-ссылки"
     override fun openTgLinkError(e: String?) = "Не удалось открыть Telegram: $e"
-    override fun windowTitle(version: String) = "TgProxyFinder $version — поиск прокси для Telegram"
+    override fun windowTitle(version: String) = "Tg Proxy Finder $version — поиск прокси для Telegram"
 }
 
 /** Английские строки. */
@@ -379,14 +379,14 @@ object EnStrings : AppStrings {
     override fun candidateExcluded(repo: String) = "Repository $repo excluded from future searches"
     override fun autoSearchFailed(e: String?) = "Auto-search failed: $e"
     override val notifChannel = "Proxy checking"
-    override val notifTitle = "TgProxyFinder — checking"
+    override val notifTitle = "Tg Proxy Finder — checking"
     override val notifStart = "Proxy check started"
     override fun shareDialogOpened(name: String) = "Share dialog opened for $name"
     override fun fileSaved(path: String) = "File saved: $path"
     override val exportCancelled = "Export cancelled"
     override val openTgLinkError1 = "Telegram is not installed or does not open tg:// links"
     override fun openTgLinkError(e: String?) = "Failed to open Telegram: $e"
-    override fun windowTitle(version: String) = "TgProxyFinder $version — Telegram proxy finder"
+    override fun windowTitle(version: String) = "Tg Proxy Finder $version — Telegram proxy finder"
 }
 
 /** Текущие строки; применяется из настроек (см. AppModel.init / updateSettings). */
