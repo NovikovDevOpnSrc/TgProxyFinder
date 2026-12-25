@@ -364,14 +364,14 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                     .background(statusColor, CircleShape),
             )
             Column(Modifier.weight(1f)) {
+                Text(
+                    entry.hostPort(),
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                )
+                // тип прокси живёт на строке статуса: «MTProto · Живой · 1343 мс»
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        entry.hostPort(),
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.width(6.dp))
                     Text(
                         if (entry.type == ProxyType.MTPROTO) "MTProto" else "SOCKS5",
                         style = MaterialTheme.typography.labelSmall,
@@ -379,16 +379,18 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                             MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.tertiary,
                     )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        when (entry.alive) {
+                            AliveStatus.ALIVE -> s.statusAlive(entry.lastLatencyMs)
+                            AliveStatus.DEAD -> s.statusDead
+                            AliveStatus.UNKNOWN -> s.statusUnknown
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = statusColor,
+                        maxLines = 1,
+                    )
                 }
-                Text(
-                    when (entry.alive) {
-                        AliveStatus.ALIVE -> s.statusAlive(entry.lastLatencyMs)
-                        AliveStatus.DEAD -> s.statusDead
-                        AliveStatus.UNKNOWN -> s.statusUnknown
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = statusColor,
-                )
             }
             IconButton(onClick = {
                 try {
