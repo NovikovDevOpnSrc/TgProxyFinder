@@ -1,9 +1,21 @@
 # TgProxyFinder — поиск и проверка прокси для Telegram
 
 [![CI](https://github.com/NovikovDevOpnSrc/TgProxyFinder/actions/workflows/ci.yml/badge.svg)](https://github.com/NovikovDevOpnSrc/TgProxyFinder/actions/workflows/ci.yml)
+[![Download](https://img.shields.io/badge/⬇_Download-latest_release-2EB8FF)](https://github.com/NovikovDevOpnSrc/TgProxyFinder/releases/latest)
 
 Кроссплатформенное приложение (Windows + Android) для поиска, проверки и добавления
 прокси в Telegram:
+
+| Список прокси | QR для передачи |
+|:---:|:---:|
+| ![Список прокси](docs/screenshots/android-list.png) | ![QR-код прокси](docs/screenshots/android-qr.png) |
+
+| Источники | Настройки |
+|:---:|:---:|
+| ![Источники](docs/screenshots/android-sources.png) | ![Настройки](docs/screenshots/android-settings.png) |
+
+![Демонстрация](docs/demo.gif)
+
 
 - **Источники** — список URL (GitHub-списки прокси): добавление, удаление,
   включение/отключение, автопоиск новых источников через GitHub API с исключением
@@ -164,6 +176,8 @@ composeApp/                # UI (Compose Multiplatform)
   токен можно указать в настройках.
 
 ## English
+
+![Proxy list](docs/screenshots/android-list.png)
 
 TgProxyFinder is a cross-platform (Windows + Android) application for finding
 and checking Telegram proxies (MTProto and SOCKS5). The interface is available
