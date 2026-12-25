@@ -230,9 +230,11 @@ fun ProxiesScreen(model: AppModel) {
             }
         }
 
-        // фильтры
+        // фильтры (горизонтальный скролл — чипы не переносятся и не сжимаются)
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatusFilter.entries.forEach { f ->
@@ -244,7 +246,9 @@ fun ProxiesScreen(model: AppModel) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TypeFilter.entries.forEach { f ->
@@ -378,6 +382,11 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
                         color = if (entry.type == ProxyType.MTPROTO)
                             MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.tertiary,
+                    )
+                    Text(
+                        "·",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
