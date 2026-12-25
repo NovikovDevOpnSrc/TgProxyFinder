@@ -3,7 +3,7 @@ import java.util.Date
 
 // Версия и номер автобилда, единые для всех модулей.
 // Номер сборки: ГГММДДЧЧ (монотонный, влезает в Int для versionCode).
-val appVersion: String by extra("1.3.2")
+val appVersion: String by extra("1.4.0")
 val buildStamp: String by extra(SimpleDateFormat("yyMMddHH").format(Date()))
 
 plugins {

@@ -50,6 +50,8 @@ interface AppStrings {
     fun copyFailed(e: String?): String
     fun exportFailed(e: String?): String
     val openTgFailed: String
+    val qrCd: String
+    val qrHint: String
 
     // ------------------------------------------------------------ экран «Источники»
     val refreshAll: String
@@ -177,6 +179,9 @@ object RuStrings : AppStrings {
     override val toTelegram = "В Telegram"
     override val copyLinkCd = "Копировать ссылку"
     override val linkCopied = "Ссылка скопирована"
+    override val qrCd = "Показать QR-код"
+    override val qrHint =
+        "Наведите камеру телефона: Telegram предложит подключить этот прокси"
     override fun copyFailed(e: String?) = "Не удалось скопировать: $e"
     override fun exportFailed(e: String?) = "Экспорт не удался: $e"
     override val openTgFailed = "Не удалось открыть Telegram"
@@ -298,6 +303,9 @@ object EnStrings : AppStrings {
     override val toTelegram = "To Telegram"
     override val copyLinkCd = "Copy link"
     override val linkCopied = "Link copied"
+    override val qrCd = "Show QR code"
+    override val qrHint =
+        "Point a phone camera at the code: Telegram will offer to connect this proxy"
     override fun copyFailed(e: String?) = "Copy failed: $e"
     override fun exportFailed(e: String?) = "Export failed: $e"
     override val openTgFailed = "Failed to open Telegram"

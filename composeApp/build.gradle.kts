@@ -38,6 +38,7 @@ kotlin {
                 implementation(compose.material3)
                 implementation(compose.materialIconsExtended)
                 implementation(compose.ui)
+                implementation(libs.qrose) // QR-код для передачи прокси
             }
         }
         val androidMain by getting {

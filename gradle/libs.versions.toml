@@ -9,6 +9,9 @@ androidxActivity = "1.9.2"
 androidxCore = "1.13.1"
 tdlight = "3.5.7+td.1.8.68"
 tdlibAndroid = "11850efeb5791d4fd386c0eeec1ebce4c5080435"
+# qrose 1.1+ собраны Kotlin 2.3+ (метаданные не читаются компилятором 2.0.21) —
+# 1.0.1 (Kotlin 1.9.22) — последняя совместимая
+qrose = "1.0.1"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -21,6 +24,7 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
+qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

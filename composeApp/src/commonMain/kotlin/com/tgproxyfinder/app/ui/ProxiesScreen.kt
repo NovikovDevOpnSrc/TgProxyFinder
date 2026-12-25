@@ -17,12 +17,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Stop
@@ -59,6 +62,7 @@ import com.tgproxyfinder.shared.link.TgLinks
 import com.tgproxyfinder.shared.model.AliveStatus
 import com.tgproxyfinder.shared.model.ProxyEntry
 import com.tgproxyfinder.shared.model.ProxyType
+import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 
 private enum class StatusFilter {
     ALL, ALIVE, DEAD, UNKNOWN;
@@ -339,6 +343,7 @@ private fun ExportDialog(count: Int, onDismiss: () -> Unit, onExport: (ExportFor
 @Composable
 private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
     val s by I18n.current.collectAsState()
+    var showQr by remember { mutableStateOf(false) }
     val statusColor = when (entry.alive) {
         AliveStatus.ALIVE -> MaterialTheme.colorScheme.primary
         AliveStatus.DEAD -> MaterialTheme.colorScheme.error
@@ -394,6 +399,9 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
             }) {
                 Icon(Icons.Filled.Send, contentDescription = s.toTelegram)
             }
+            IconButton(onClick = { showQr = true }) {
+                Icon(Icons.Filled.QrCode2, contentDescription = s.qrCd)
+            }
             IconButton(onClick = {
                 try {
                     Platform.copyToClipboard(TgLinks.build(entry))
@@ -406,4 +414,49 @@ private fun ProxyRow(entry: ProxyEntry, model: AppModel) {
             }
         }
     }
+
+    if (showQr) {
+        QrDialog(entry, model, onDismiss = { showQr = false })
+    }
+}
+
+/** Диалог с QR-кодом ссылки tg:// для передачи прокси другому пользователю. */
+@Composable
+private fun QrDialog(entry: ProxyEntry, model: AppModel, onDismiss: () -> Unit) {
+    val s by I18n.current.collectAsState()
+    val link = remember(entry) { TgLinks.build(entry) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(entry.hostPort()) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painter = rememberQrCodePainter(link),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(264.dp)
+                        .padding(vertical = 4.dp),
+                )
+                Text(
+                    s.qrHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                try {
+                    Platform.copyToClipboard(link)
+                    model.postToast(s.linkCopied)
+                } catch (e: Exception) {
+                    model.postToast(I18n.current.value.copyFailed(e.message))
+                }
+            }) { Text(s.copyLinkCd) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(s.cancel) }
+        },
+    )
 }
